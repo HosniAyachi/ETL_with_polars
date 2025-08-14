@@ -1,0 +1,21 @@
+[project]
+name = "bandcamp-etl"
+version = "0.1.0"
+description = "Simple ETL project using Polars and pytest"
+authors = [
+    { name = "Hosni Ayachi" }
+]
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "polars",
+    "pytest"
+]
+
+[tool.pytest.ini_options]
+testpaths = [
+    "tests"
+]
+
+[tool.setuptools]
+packages = ["etl"]
