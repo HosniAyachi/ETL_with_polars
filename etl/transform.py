@@ -37,7 +37,10 @@ def normalize_schema(df):
         'paid_usd', 'day_of_sale', 'date_of_sale', 'hour_of_sale'])
 
 def clean_data(df):
-    # remove bad rows
+    df = df.filter(df["_id"].is_not_null())
+    df = df.unique()
+    df = df.unique(subset=["_id"])
+    # df = df.with_row_index(name="id") IDs in our data are complex strings and may be problematic, we should explore ways to deal with them /!\
     return df
 
 def enrich_data(df):
@@ -49,8 +52,19 @@ def enrich_data(df):
     return df
 
 def aggregate_data(df):
-    # groupby and compute KPIs
-    return df
+    # We will focus on sales by date, including the day of the week, for now.
+    # This can be expanded later into more complex aggregations and return more than one single DF
+    daily_agg = (
+        df.groupby(["date_of_sale", "day_of_sale"])
+          .agg([
+              pl.col("paid").sum().alias("total_paid"),
+              pl.col("paid").mean().alias("avg_paid"),
+              pl.col("over_paid").sum().alias("total_overpaid"),
+              pl.count().alias("num_sales")
+          ])
+          .sort("date_of_sale")
+    )
+    return daily_agg
 
 def transform_all(df):
     df = normalize_schema(df)
